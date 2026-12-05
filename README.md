@@ -20,7 +20,7 @@ Put that in the game project's `CLAUDE.md`. Claude Code loads a project CLAUDE.m
 | The sentence, in CLAUDE.md | 87.5% | $0.20 / 82 s |
 | The `import-proof` skill | 100% | $0.12 / 38 s |
 
-The bar set before any skill run said a skill ships only if it beats every simpler option by 15 points. It beat the sentence by 6 and the CLAUDE.md line by 12.5, so it does not ship as the product. It is the cheapest and fastest option that works (about 40% cheaper and twice as fast as the sentence on both models), which is the case for using it anyway. Full results: [`eval/results/results.md`](eval/results/results.md).
+The bar set before any skill run said a skill ships only if it beats every simpler option by 15 points. It beat the sentence by 6 and the CLAUDE.md line by 12.5, so it does not ship as the product. It is the cheapest and fastest option that works (about 40% cheaper and twice as fast as the sentence on both models), which is the case for using it anyway. Read "simpler" as "cheaper per run" instead and the skill clears the bar, so this is the owner's call. Full results: [`eval/results/results.md`](eval/results/results.md).
 
 ## The optional skill: `import-proof`
 
@@ -35,7 +35,7 @@ It flags what is always wrong and lists a few Blender 5.3 → Godot 4.7.2 fixes.
 ## Blender 5.3 → Godot 4.7.2 facts found on the way (each reproduced)
 
 - **JPEG textures:** JPEGs written by Blender's glTF exporter fail to decode in Godot 4.7.2 (`load_jpg_from_buffer` error 43), so the material renders untextured. The Khronos validator passes the file. The same image re-encoded loads. Use `export_image_format='WEBP'`, or a PNG source with `'AUTO'`.
-- **Looping:** Godot loops a clip only if its name ends in `-loop`, `_loop` or `-cycle`. It strips the suffix on import.
+- **Looping:** Godot loops a clip whose name starts or ends with `loop` or `cycle`. A suffix such as `spin-loop` or `spin_cycle` is stripped on import, so the clip is still called `spin`; a prefix (`loop-spin`) is kept.
 - **Compression:** Godot 4.7.2 cannot load GLBs that require Draco or meshopt compression.
 - **Collision:** Godot needs suffix hints (`-col`, `-colonly`, `-convcolonly`). `COL_`/`UCX_` prefixes import as visible meshes with no collider, and named `_LOD0/_LOD1` meshes import as duplicates. The reference repo [arjun988/blender-skills](https://github.com/arjun988/blender-skills) teaches both conventions as general practice ([`research/ref-repo.md`](research/ref-repo.md)).
 - **Modifiers:** `export_apply` defaults to `False`, so modifiers are silently dropped.

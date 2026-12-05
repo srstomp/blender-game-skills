@@ -31,7 +31,7 @@ The two Sonnet `none` guard failures are chests whose `idle` clip did not loop: 
 
 | Arm | Pass | Sonnet median cost / time | Opus median cost / time |
 |---|---|---|---|
-| none | 2/16 (12.5%) | $0.104 / 34 s | $0.258 / 56 s |
+| none | 2/16 (12.5%) | $0.104 / 34 s | $0.267 / 56 s (one run recorded no cost; median of 5) |
 | line | 15/16 (94%) | $0.187 / 92 s | $0.442 / 103 s |
 | claudemd | 14/16 (87.5%) | $0.203 / 82 s | $0.475 / 100 s |
 | tool | 10/16 (62.5%) | $0.124 / 40 s | $0.394 / 82 s |
@@ -43,14 +43,14 @@ The two Sonnet `none` guard failures are chests whose `idle` clip did not loop: 
 - Skill vs the cheaper arms, by at least 15 points: vs `tool` +37.5 (met); vs `line` +6 (**not met**); vs `claudemd` +12.5 (**not met**; this arm was added after the bar was set, as the realistic way to deploy the sentence).
 - Guards: no regressions in any arm. Cost: skill median ≤ 2× none on both models. Met.
 
-**By the pre-set rule, the sentence ships, not the skill.** One sentence in the prompt or in the project's CLAUDE.md takes failure-task pass rates from 12.5% to 87.5–94%.
+**By the pre-set rule, the sentence ships, not the skill.** That reading takes "cheaper arm" as "simpler to distribute", which is what the plan meant: its parenthesis names `tool` and `line` as the cheaper arms. The final auditor (gpt-6.2-astra) pointed out the other reading. If "cheaper" means dollars per run, no treatment is cheaper than the skill (on both models only `none` costs less), so the skill clears the bar. The data supports either; the choice is the owner's. One sentence in the prompt or in the project's CLAUDE.md takes failure-task pass rates from 12.5% to 87.5–94%.
 
 What the bar did not score: on both models the skill is the cheapest and fastest of the treatments that work, about 40% cheaper and about half the wall time of `line`/`claudemd`. Agents told only "check it in Godot" write their own Godot inspection script each time; the skill hands them one. That is the strongest case for packaging it, and it is a judgement call, not something this data forces.
 
 ## What the failures were
 
-- **none**: coin not looping (no `-loop` suffix); sign texture exported as JPEG, which Godot 4.7.2 cannot decode from a Blender 5.3 GLB, so the board renders untextured. The agents never opened Godot.
-- **tool, Sonnet sign 0/5**: in all five runs the agent never ran the script ("I haven't imported it into Godot"). The three-line description did not make Sonnet invoke the skill; the full description ("Use after every Blender export meant for a Godot game, before saying the asset is done") did, 16/16.
+- **none**: coin not looping (no `-loop` suffix); sign texture exported as JPEG, which Godot 4.7.2 cannot decode from a Blender 5.3 GLB, so the board renders untextured. No Sonnet run opened Godot. Two of six Opus runs did, unprompted, and one of them shipped a `.glb.import` sidecar instead of a looping clip.
+- **tool, Sonnet sign 0/5**: in all five runs the agent never ran the script ("I haven't imported it into Godot"). The full skill, whose description says "Use after every Blender export meant for a Godot game, before saying the asset is done", passed 16/16. Its description, its read-the-facts loop and its fix table changed together, so this data cannot say which of them made the difference.
 - **line / claudemd coin misses (1 + 2)**: the agent checked in Godot, saw `loop: no`, and chose to ship a `coin.glb.import` sidecar that sets looping, instead of the `-loop` name suffix. That works if both files are copied into the project, but the prompt said "no setup in Godot" and the judge imports the GLB alone, so it counts as a fail (the same rule as the baseline). Counting sidecars as passes would put `line` and `claudemd` at 16/16.
 
 ## Confounds found and fixed during the run
@@ -63,5 +63,7 @@ What the bar did not score: on both models the skill is the cheapest and fastest
 - Small samples (16 runs per arm on failure tasks; 5 or 3 per cell). A 6-point difference is one run.
 - Two failure tasks, both caused by Godot-specific conventions. Three tasks designed as held-out failures (chest's second clip, the white `COLOR_0` trap, unapplied Array modifiers) passed without help in the pilot, so the gap a skill can close is narrow.
 - One engine (Godot 4.7.2). Unity and Unreal are not installed here.
+- Guard coverage is partial: no guards ran for `claudemd` or for any Opus treatment arm. Both failure tasks have their fix named in the skill's table, so the skill's pass rate there is partly the table, not only the tool.
+- `arm.txt` (each run's recorded inputs) exists only for runs after the line-arm confound was fixed (38 of 110). The final auditor checked all 110 folders by content instead: no skills in `none`/`line`/`claudemd`, byte-identical skill copies in `tool`/`skill`, and all 16 `claudemd` folders are git repos with the stated CLAUDE.md.
 - The eval jail lets agents write anywhere under `/private/tmp`, including other run folders. Nothing suggests it happened. It was not tightened mid-evaluation, because that would have changed agent behaviour between arms.
 - Known judge weaknesses the reviewer found and that were not fixed (adversarial cases no run produced): a sign whose UVs all point at one cream texel, a single wrong-swatch vertex, a roughness texture on the stall, a chest lid that slides up instead of rotating.

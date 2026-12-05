@@ -29,7 +29,7 @@ def main():
         sidecar = any(p.suffix == ".import" for p in (d / "out").glob("*"))
         rows.append({"task": task, "arm": arm, "model": model, "rep": rep, "pass": res["pass"], "import_sidecar": sidecar,
                      "failed": "; ".join(c["name"] for c in res["checks"] if not c["pass"]),
-                     "cost_usd": round(agent.get("total_cost_usd", 0) or 0, 4), "turns": agent.get("num_turns"), "seconds": secs})
+                     "cost_usd": round(agent["total_cost_usd"], 4) if agent.get("total_cost_usd") is not None else None, "turns": agent.get("num_turns"), "seconds": secs})
     with out_csv.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
@@ -53,7 +53,8 @@ def main():
             rs = [r for r in rows if r["model"] == model and r["arm"] == arm and r["task"] in FAILURE_TASKS]
             if rs:
                 line.append(f"{arm}: {100 * sum(r['pass'] for r in rs) / len(rs):.0f}% pass on failure tasks (n={len(rs)}), "
-                            f"median ${statistics.median(r['cost_usd'] for r in rs):.3f}, median {statistics.median(r['seconds'] or 0 for r in rs):.0f} s")
+                            f"median ${statistics.median(r['cost_usd'] for r in rs if r['cost_usd'] is not None):.3f} (runs with a recorded cost), "
+                            f"median {statistics.median(r['seconds'] for r in rs if r['seconds'] is not None):.0f} s")
         print("\n" + "\n".join(f"- {l}" for l in line))
 
 

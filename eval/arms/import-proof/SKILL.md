@@ -36,7 +36,7 @@ A GLB that looks right in Blender can still be wrong in the engine: an animation
 
 | What import-proof shows | Fix in Blender |
 |---|---|
-| A clip that should loop says `loop: no` | Name the action with a `-loop` suffix (`spin-loop`; `_loop`, `-cycle` also work). Godot sets looping and strips the suffix, so the clip is still called `spin`. |
+| A clip that should loop says `loop: no` | Name the action with a `-loop` suffix (`spin-loop`; `_loop`, `-cycle`, `_cycle` also work). Godot sets looping and strips the suffix, so the clip is still called `spin`. A `loop`/`cycle` prefix also loops but stays in the name. |
 | Texture dropped, Godot logged `Couldn't load image ... image/jpeg` | JPEGs written by Blender 5.3 do not decode in Godot 4.7.2. Export with `export_image_format='WEBP'` (decodes in Godot 4.7.2 and stays small), or keep `'AUTO'` with the image saved or packed as PNG. `'AUTO'` keeps a JPEG source as JPEG, so on its own it is not a fix. |
 | A collision proxy is a visible mesh with no body | Name it `<Name>-colonly` (collision only), `-convcolonly` (convex), or name the render mesh `<Name>-col` (mesh plus collider). `COL_` and `UCX_` prefixes mean nothing to Godot. |
 | Godot could not load the file and it requires `KHR_draco_mesh_compression` or `EXT_meshopt_compression` | Godot's importer does not read these; export without mesh compression. |
