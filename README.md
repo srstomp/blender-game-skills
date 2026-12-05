@@ -37,14 +37,14 @@ It flags what is always wrong and lists a few Blender 5.3 → Godot 4.7.2 fixes.
 
 ## Blender 5.3 → Godot 4.7.2 facts found on the way (each reproduced)
 
-- **JPEG textures:** JPEGs written by Blender's glTF exporter fail to decode in Godot 4.7.2 (`load_jpg_from_buffer` error 43), so the material renders untextured. The Khronos validator passes the file. The same image re-encoded loads. Use `export_image_format='WEBP'`, or a PNG source with `'AUTO'`.
+- **JPEG textures:** JPEGs written by Blender 5.3 fail to decode in Godot 4.7.2 (`load_jpg_from_buffer` error 43), so the material renders untextured. The Khronos validator passes the file. Cause: Blender writes the ICC profile marker with sequence number 0, and Godot treats libjpeg-turbo's warning about it as fatal ([godotengine/godot#126124](https://github.com/godotengine/godot/issues/126124)). Use `export_image_format='WEBP'`, or a PNG source with `'AUTO'`.
 - **Looping:** Godot loops a clip whose name starts or ends with `loop` or `cycle`. A suffix such as `spin-loop` or `spin_cycle` is stripped on import, so the clip is still called `spin`; a prefix (`loop-spin`) is kept.
 - **Compression:** Godot 4.7.2 cannot load GLBs that require Draco or meshopt compression.
 - **Collision:** Godot needs suffix hints (`-col`, `-colonly`, `-convcolonly`). `COL_`/`UCX_` prefixes import as visible meshes with no collider, and named `_LOD0/_LOD1` meshes import as duplicates. The reference repo [arjun988/blender-skills](https://github.com/arjun988/blender-skills) teaches both conventions as general practice ([`research/ref-repo.md`](research/ref-repo.md)).
 - **Modifiers:** `export_apply` defaults to `False`, so modifiers are silently dropped.
 - **Hidden vertex colours:** a material that ignores the colour attribute leaves painted colours in `COLOR_1` behind a white `COLOR_0`, so Godot sees white.
 - **Vertex-colour precision:** Godot keeps vertex colours at 8 bits. A byte colour of i/15 can arrive one step low (4/15 → 0.2627), so decode palette indices by rounding.
-- **Validator error Godot tolerates:** Blender wrote `texCoord: -1` on one material, which fails the Khronos validator but imports in Godot.
+- **Validator error Godot tolerates:** the exporter writes `texCoord: -1` when no UV map is render-active, for example after joining a UV-mapped object into one without UVs. It fails the Khronos validator but imports in Godot ([KhronosGroup/glTF-Blender-IO#2816](https://github.com/KhronosGroup/glTF-Blender-IO/issues/2816)).
 
 ## What was left out, and why
 
