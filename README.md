@@ -65,3 +65,7 @@ It flags what is always wrong and lists a few Blender 5.3 → Godot 4.7.2 fixes.
   - `results/`.
 
 Reproduce the judge proof: `NODE=<node> GLTF_VALIDATOR_NODE_PATH=<dir with node_modules/gltf-validator> eval/prove_judge.sh <scratch dir>`. An agent run: `RUNS=<scratch dir> eval/run.sh coin none sonnet 1` (it starts a paid agent).
+
+## Licence
+
+MIT. See [`LICENSE`](LICENSE).
