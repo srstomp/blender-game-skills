@@ -37,3 +37,5 @@ Review: implementation by Opus 5.5; review gate gpt-6.2-sol (Codex CLI); final a
 ## Outcome (2026-12-05)
 
 Bar not met against the simpler arms: the skill passed 16/16 failure-task runs; one sentence in the prompt passed 15/16, and the same sentence in CLAUDE.md passed 14/16 (`eval/results/results.md`). Per the rule above, the sentence ships (README), and the skill stays in `eval/arms/import-proof/` as an evaluated, optional tool. It is the cheapest and fastest arm that works; whether that is worth packaging is the owner's call.
+
+Owner decision (2026-12-05): ship `import-proof` anyway, for its cost and speed, together with the sentence. The skill moved to `skills/import-proof/`.

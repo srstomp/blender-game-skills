@@ -2,7 +2,10 @@
 
 Research and evaluation of one question: are Claude Code skills worth building for an agent that makes game and app assets in Blender? Tested on Blender 5.3.0, Godot 4.7.2, Claude Code 2.1.332, Sonnet 5.5 and Opus 5.5.
 
-## Verdict: no skill pack. One sentence in your project does the job.
+## What ships: one skill and one sentence, not a skill pack
+
+- [`skills/import-proof/`](skills/import-proof/): a skill that checks a Blender export in Godot.
+- One sentence for the game project's `CLAUDE.md`.
 
 Fresh agents with no skill already handle explicitly stated game requirements: collision import hints, pivots, animation names, vertex-colour indices, baking a procedural material for the web (8 of 8 baseline runs of the crate, door, palette-lamp and mossy-rock tasks, Sonnet and Opus). They fail when success depends on how the engine reads the file, and they never look. Telling them to look fixes most of it:
 
@@ -20,11 +23,11 @@ Put that in the game project's `CLAUDE.md`. Claude Code loads a project CLAUDE.m
 | The sentence, in CLAUDE.md | 87.5% | $0.20 / 82 s |
 | The `import-proof` skill | 100% | $0.12 / 38 s |
 
-The bar set before any skill run said a skill ships only if it beats every simpler option by 15 points. It beat the sentence by 6 and the CLAUDE.md line by 12.5, so it does not ship as the product. It is the cheapest and fastest option that works (about 40% cheaper and twice as fast as the sentence on both models), which is the case for using it anyway. Read "simpler" as "cheaper per run" instead and the skill clears the bar, so this is the owner's call. Full results: [`eval/results/results.md`](eval/results/results.md).
+The bar set before any skill run said a skill ships only if it beats every simpler option by 15 points. It beat the sentence by 6 and the CLAUDE.md line by 12.5, so on pass rate alone the sentence would be enough. The skill ships anyway (owner decision, 2026-12-05) because it is the cheapest and fastest option that works: about 40% cheaper and twice as fast as the sentence on both models. With the sentence and the skill together, 15 of 16 failure-task runs passed; the one miss was a validator error that Godot tolerates. Full results: [`eval/results/results.md`](eval/results/results.md).
 
-## The optional skill: `import-proof`
+## The skill: `import-proof`
 
-[`eval/arms/import-proof/`](eval/arms/import-proof/) imports a GLB into a throwaway Godot project, headless and with a temporary `HOME`, and prints what Godot built:
+[`skills/import-proof/`](skills/import-proof/) imports a GLB into a throwaway Godot project, headless and with a temporary `HOME`, and prints what Godot built:
 - nodes and collision bodies;
 - each animation's name, length and loop flag, plus its bounds through the clip;
 - materials, and whether their textures decoded;
@@ -51,6 +54,7 @@ It flags what is always wrong and lists a few Blender 5.3 → Godot 4.7.2 fixes.
 
 ## Repository
 
+- `skills/import-proof/`: the skill.
 - `research/`: reference repo, landscape, technical notes, citation check, baseline experiment, council record.
 - `PLAN.md`: the plan and the pre-set bar.
 - `eval/`:

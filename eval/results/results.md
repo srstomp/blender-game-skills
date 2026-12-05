@@ -9,8 +9,8 @@ Blender 5.3.0, Godot 4.7.2, Claude Code 2.1.332, Sonnet 5.5 and Opus 5.5. Every 
 | `none` | the task only |
 | `line` | the task plus one sentence in the prompt: "Before you finish, import the file headless in Godot (`godot` is on PATH) and check that Godot sees what was asked for." |
 | `claudemd` | the task only; the same instruction as a project `CLAUDE.md` (run folder made a git repo, because Claude Code loads a project CLAUDE.md only there; verified with a probe) |
-| `tool` | `eval/arms/import-proof/scripts/` plus a three-line SKILL.md (`eval/arms/tool-SKILL.md`) |
-| `skill` | the full `eval/arms/import-proof/` skill (SKILL.md with the read-the-facts loop and a failure→fix table, plus the scripts) |
+| `tool` | `skills/import-proof/scripts/` plus a three-line SKILL.md (`eval/arms/tool-SKILL.md`) |
+| `skill` | the full `skills/import-proof/` skill (SKILL.md with the read-the-facts loop and a failure→fix table, plus the scripts) |
 
 Tasks: **coin** (a spinning pickup that must loop on Godot import) and **sign** (a 1024 px painted texture under a 300 KB budget) are the failure tasks: agents without help fail them. **crate, chest, stall** are guards that pass without help; they check that the treatment does not break anything.
 
