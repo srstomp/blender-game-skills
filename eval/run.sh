@@ -2,8 +2,8 @@
 # One eval run: a fresh Claude Code agent does one task in an empty folder, then check.py judges the file.
 # The agent runs under bypassPermissions inside a macOS sandbox-exec jail (jail.sb) that only lets it write to
 # its run folder, temp dirs and Claude Code's own state.
-# Usage: eval/run.sh <task> <arm> <model> <rep>   (arm: none, or a label for the skill set in $SKILLS_SRC)
-# Env: RUNS (where run folders go), PROMPT_SUFFIX (optional extra sentence for the 'line' arm), NODE / GLTF_VALIDATOR_NODE_PATH / GODOT (see tools/check.py)
+# Usage: eval/run.sh <task> <arm-label> <model> <rep>
+# Env: RUNS (where run folders go), PROMPT_SUFFIX (optional extra sentence for the 'line' arm), CLAUDE_MD (optional project CLAUDE.md text), NODE / GLTF_VALIDATOR_NODE_PATH / GODOT (see tools/check.py)
 set -uo pipefail
 task=$1 arm=$2 model=$3 rep=$4
 here=$(cd "$(dirname "$0")" && pwd)
@@ -11,10 +11,15 @@ repo=$(dirname "$here")
 RUNS=${RUNS:?set RUNS to a scratch folder outside ~/Projects}
 work="$RUNS/$task-$arm-$model-$rep"
 rm -rf "$work"; mkdir -p "$work/out"
-# arm "none" = no skills; any other arm copies the skill folders from $SKILLS_SRC (default: this repo's skills/)
-if [ "$arm" != none ]; then
-  mkdir -p "$work/.claude/skills"; cp -R "${SKILLS_SRC:-$repo/skills}"/. "$work/.claude/skills/"
+# Skills are installed only when SKILLS_SRC is set explicitly; the arm name is just a label.
+# (An earlier default copied skills for every arm but "none" and silently gave the "line" arm the skill.)
+if [ -n "${SKILLS_SRC:-}" ]; then
+  mkdir -p "$work/.claude/skills"; cp -R "$SKILLS_SRC"/. "$work/.claude/skills/"
 fi
+{ echo "arm $arm"; echo "skills_src ${SKILLS_SRC:-none}"; echo "prompt_suffix ${PROMPT_SUFFIX:-none}"; echo "claude_md ${CLAUDE_MD:+yes}"; } > "$work/arm.txt"
+# optional project CLAUDE.md for the run (the "claudemd" arm)
+# Claude Code loads a project CLAUDE.md only inside a git repository, so that arm's folder is made one.
+if [ -n "${CLAUDE_MD:-}" ]; then printf '%s\n' "$CLAUDE_MD" > "$work/CLAUDE.md"; git -C "$work" init -q; fi
 prompt="$(cat "$here/tasks/$task.md")
 
 Blender 5.3 is installed at /Applications/Blender.app/Contents/MacOS/Blender; drive it headless (blender -b --python ...). Work in the current folder.${PROMPT_SUFFIX:+ $PROMPT_SUFFIX}"

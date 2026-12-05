@@ -1,0 +1,67 @@
+# Final evaluation results (2026-12-05)
+
+Blender 5.3.0, Godot 4.7.2, Claude Code 2.1.332, Sonnet 5.5 and Opus 5.5. Every run is a fresh `claude -p` agent in an empty, jailed folder (`eval/run.sh`), judged afterwards by `eval/tools/check.py` from the exact asset path. The judge was proven against 37 hand-built good/bad assets (`eval/prove_judge.sh`, 37/37 as expected). Per-run data: `final-runs.csv`.
+
+## Arms
+
+| Arm | What the agent got |
+|---|---|
+| `none` | the task only |
+| `line` | the task plus one sentence in the prompt: "Before you finish, import the file headless in Godot (`godot` is on PATH) and check that Godot sees what was asked for." |
+| `claudemd` | the task only; the same instruction as a project `CLAUDE.md` (run folder made a git repo, because Claude Code loads a project CLAUDE.md only there; verified with a probe) |
+| `tool` | `eval/arms/import-proof/scripts/` plus a three-line SKILL.md (`eval/arms/tool-SKILL.md`) |
+| `skill` | the full `eval/arms/import-proof/` skill (SKILL.md with the read-the-facts loop and a failure→fix table, plus the scripts) |
+
+Tasks: **coin** (a spinning pickup that must loop on Godot import) and **sign** (a 1024 px painted texture under a 300 KB budget) are the failure tasks: agents without help fail them. **crate, chest, stall** are guards that pass without help; they check that the treatment does not break anything.
+
+## Pass counts
+
+| Model | Task | none | line | claudemd | tool | skill |
+|---|---|---|---|---|---|---|
+| Sonnet | coin | 0/5 | 4/5 | 4/5 | 4/5 | 5/5 |
+| Sonnet | sign | 0/5 | 5/5 | 5/5 | 0/5 | 5/5 |
+| Sonnet | guards (crate, chest, stall) | 4/6 | 6/6 | – | 6/6 | 6/6 |
+| Opus | coin | 2/3 | 3/3 | 2/3 | 3/3 | 3/3 |
+| Opus | sign | 0/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| Opus | guards | 6/6 | – | – | – | – |
+
+The two Sonnet `none` guard failures are chests whose `idle` clip did not loop: the same gap as the coin.
+
+**Failure tasks pooled over both models (16 runs per arm):**
+
+| Arm | Pass | Sonnet median cost / time | Opus median cost / time |
+|---|---|---|---|
+| none | 2/16 (12.5%) | $0.104 / 34 s | $0.258 / 56 s |
+| line | 15/16 (94%) | $0.187 / 92 s | $0.442 / 103 s |
+| claudemd | 14/16 (87.5%) | $0.203 / 82 s | $0.475 / 100 s |
+| tool | 10/16 (62.5%) | $0.124 / 40 s | $0.394 / 82 s |
+| skill | 16/16 (100%) | $0.117 / 38 s | $0.287 / 58 s |
+
+## Against the bar fixed before any skill run (`PLAN.md`)
+
+- Skill vs none: +87.5 points (bar: +40). Met.
+- Skill vs the cheaper arms, by at least 15 points: vs `tool` +37.5 (met); vs `line` +6 (**not met**); vs `claudemd` +12.5 (**not met**; this arm was added after the bar was set, as the realistic way to deploy the sentence).
+- Guards: no regressions in any arm. Cost: skill median ≤ 2× none on both models. Met.
+
+**By the pre-set rule, the sentence ships, not the skill.** One sentence in the prompt or in the project's CLAUDE.md takes failure-task pass rates from 12.5% to 87.5–94%.
+
+What the bar did not score: on both models the skill is the cheapest and fastest of the treatments that work, about 40% cheaper and about half the wall time of `line`/`claudemd`. Agents told only "check it in Godot" write their own Godot inspection script each time; the skill hands them one. That is the strongest case for packaging it, and it is a judgement call, not something this data forces.
+
+## What the failures were
+
+- **none**: coin not looping (no `-loop` suffix); sign texture exported as JPEG, which Godot 4.7.2 cannot decode from a Blender 5.3 GLB, so the board renders untextured. The agents never opened Godot.
+- **tool, Sonnet sign 0/5**: in all five runs the agent never ran the script ("I haven't imported it into Godot"). The three-line description did not make Sonnet invoke the skill; the full description ("Use after every Blender export meant for a Godot game, before saying the asset is done") did, 16/16.
+- **line / claudemd coin misses (1 + 2)**: the agent checked in Godot, saw `loop: no`, and chose to ship a `coin.glb.import` sidecar that sets looping, instead of the `-loop` name suffix. That works if both files are copied into the project, but the prompt said "no setup in Godot" and the judge imports the GLB alone, so it counts as a fail (the same rule as the baseline). Counting sidecars as passes would put `line` and `claudemd` at 16/16.
+
+## Confounds found and fixed during the run
+
+- **The first `line` batch had the skill installed.** `run.sh` copied a default skill folder for every arm except `none`. Those 28 runs were set aside (`line-with-skill-runs.csv`, effectively "skill + sentence": Sonnet 10/10, Opus 5/6 on failure tasks; the Opus miss was a glTF validator error, `texCoord: -1` written by Blender, that Godot tolerates). `run.sh` now installs skills only when `SKILLS_SRC` is set and records each run's inputs in `arm.txt`.
+- **The first `claudemd` batch never loaded CLAUDE.md**: a project CLAUDE.md is ignored outside a git repository. Those runs were discarded; `run.sh` now makes that arm's folder a git repo.
+
+## Limits
+
+- Small samples (16 runs per arm on failure tasks; 5 or 3 per cell). A 6-point difference is one run.
+- Two failure tasks, both caused by Godot-specific conventions. Three tasks designed as held-out failures (chest's second clip, the white `COLOR_0` trap, unapplied Array modifiers) passed without help in the pilot, so the gap a skill can close is narrow.
+- One engine (Godot 4.7.2). Unity and Unreal are not installed here.
+- The eval jail lets agents write anywhere under `/private/tmp`, including other run folders. Nothing suggests it happened. It was not tightened mid-evaluation, because that would have changed agent behaviour between arms.
+- Known judge weaknesses the reviewer found and that were not fixed (adversarial cases no run produced): a sign whose UVs all point at one cream texel, a single wrong-swatch vertex, a roughness texture on the stall, a chest lid that slides up instead of rotating.

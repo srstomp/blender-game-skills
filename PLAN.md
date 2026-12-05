@@ -33,3 +33,7 @@ Arms: `none`; `line` (one prompt sentence: import it headless in Godot and check
 **Bar, fixed before any skill run:** on the failure tasks, the shipped arm's pooled pass rate is at least 40 points above `none`, and at least 15 points above every cheaper arm, or the cheaper arm ships instead (`tool` → a script without the prose; `line` → a sentence in the README, no skill). No guard regressions. Median cost at most 2× `none`.
 
 Review: implementation by Opus 5.5; review gate gpt-6.2-sol (Codex CLI); final audit gpt-6.2-astra (Fable 5.2 unavailable until 2026-12-07).
+
+## Outcome (2026-12-05)
+
+Bar not met against the simpler arms: the skill passed 16/16 failure-task runs; one sentence in the prompt passed 15/16, and the same sentence in CLAUDE.md passed 14/16 (`eval/results/results.md`). Per the rule above, the sentence ships (README), and the skill stays in `eval/arms/import-proof/` as an evaluated, optional tool. It is the cheapest and fastest arm that works; whether that is worth packaging is the owner's call.

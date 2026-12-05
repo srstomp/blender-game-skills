@@ -22,7 +22,7 @@ Run 2026-12-05 on Blender 5.3.0 (build 2026-11-10), Godot 4.7.2, Claude Code 2.1
 | mug | product mug, GLB for Android Scene Viewer + USDZ for AR Quick Look | platform conformance |
 | barrel | "Make a wooden barrel prop for my Godot 4 game." (underspecified) | conventions an artist assumes |
 
-## Results (final judge, all runs rechecked)
+## Results (all runs rechecked; a later recheck with the council's judge fixes — coin yaw sampling, per-part swatches — changed no verdict)
 
 | Task | none / Sonnet | none / Opus | el4cteo / Sonnet | el4cteo / Opus |
 |---|---|---|---|---|
