@@ -101,11 +101,15 @@ def file_facts(path: Path):
                   "images": [im.get("mimeType", Path(im.get("uri", "")).suffix or "embedded") for im in j.get("images", [])],
                   "external_files": [urllib.parse.unquote(x["uri"]) for x in j.get("buffers", []) + j.get("images", [])
                                      if "uri" in x and not x["uri"].startswith("data:")]})
-    for mi, m in enumerate(j.get("materials", [])):
-        t = m.get("pbrMetallicRoughness", {}).get("baseColorTexture")
-        if t is not None:
-            src = texture_source(j, t["index"])
-            facts["textured_materials"].setdefault(m.get("name", ""), facts["images"][src] if src is not None else "?")
+    try:
+        used = {p["material"] for mesh in j.get("meshes", []) for p in mesh["primitives"] if "material" in p}
+        for mi, m in enumerate(j.get("materials", [])):
+            t = m.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+            if t is not None and mi in used:
+                src = texture_source(j, t["index"])
+                facts["textured_materials"].setdefault(m.get("name", ""), facts["images"][src] if src is not None else "?")
+    except Exception as e:
+        facts["parse_error"] = f"materials unreadable: {type(e).__name__}: {e}"
     try:
         for mesh in j.get("meshes", []):
             for p in mesh["primitives"]:
@@ -127,15 +131,20 @@ def godot_facts(path: Path, godot: str, ff: dict):
     try:
         (proj / "project.godot").write_text('config_version=5\n[application]\nconfig/name="import-proof"\n')
         (proj / "home").mkdir()
-        shutil.copy(path, proj / path.name)
+        # Place the file deep enough that sidecars referenced with "../" still land inside the project.
+        ups = max([Path(rel).parts.count("..") for rel in ff.get("external_files", [])] or [0])
+        home_dir = proj.joinpath(*(["d"] * ups)) if ups else proj
+        home_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy(path, home_dir / path.name)
         for rel in ff.get("external_files", []):  # sidecar buffers and images, at the same relative paths
-            src, dst = (path.parent / rel).resolve(), (proj / rel).resolve()
+            src, dst = (path.parent / rel).resolve(), (home_dir / rel).resolve()
             if src.is_file() and str(dst).startswith(str(proj)):
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(src, dst)
+        res_path = "res://" + str((home_dir / path.name).relative_to(proj))
         env = dict(os.environ, HOME=str(proj / "home"))
         imp = subprocess.run([godot, "--headless", "--path", str(proj), "--import"], capture_output=True, text=True, env=env, timeout=600)
-        run = subprocess.run([godot, "--headless", "--path", str(proj), "-s", str(HERE / "inspect.gd"), "--", "res://" + path.name],
+        run = subprocess.run([godot, "--headless", "--path", str(proj), "-s", str(HERE / "inspect.gd"), "--", res_path],
                              capture_output=True, text=True, env=env, timeout=600)
         log = [l.strip() for l in (imp.stdout + imp.stderr + run.stderr).splitlines()
                if (l.startswith("ERROR") or l.startswith("WARNING")) and not NOISE.search(l)]

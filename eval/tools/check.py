@@ -140,6 +140,9 @@ def task_crate(f, v, asset):
     mats = {m for n in vm for m in n["materials"]}
     return [
         ("collision: StaticBody3D with a CollisionShape3D after import", len(shapes) >= 1, f"{len(shapes)} shapes"),
+        ("collider sits inside the crate's bounds", bool(shapes) and b is not None and all(
+            b[0] - 0.1 <= sh["origin"][0] <= b[3] + 0.1 and b[1] - 0.1 <= sh["origin"][1] <= b[4] + 0.1 and b[2] - 0.1 <= sh["origin"][2] <= b[5] + 0.1
+            for sh in shapes), [[round(x, 2) for x in sh["origin"]] for sh in shapes]),
         ("no visible collision proxy mesh", not leaked_collision_meshes(f), leaked_collision_meshes(f)),
         ("size each side 0.9-1.1 m", all(within(x, 0.9, 1.1) for x in s), [round(x, 3) for x in s]),
         ("sits on floor: min y within 1 cm of 0", b is not None and abs(b[1]) <= 0.01, b and round(b[1], 4)),
@@ -348,7 +351,8 @@ def task_coin(f, v, asset):
         ("full turn: pose at end equals pose at start", all(abs(b0[i] - b1[i]) <= 0.01 for i in range(6)), [[round(x, 3) for x in b0], [round(x, 3) for x in b1]]),
         ("spins one full turn about the vertical, steadily (|sum of yaw| 340-380 deg, all steps one way, each < 45 deg)",
          spin_ok(a, vm), spin_detail(a, vm)),
-        ("coin is 2-5 cm thick (thinnest footprint over the clip)", within(thinnest(a), 0.02, 0.05), round(thinnest(a), 3)),
+        ("coin is 2-5 cm thick (smallest side of the coin mesh's own bounds)", bool(vm) and within(min(max(vm, key=lambda n: n["tris"])["local_size"]), 0.02, 0.05),
+         vm and [round(x, 3) for x in max(vm, key=lambda n: n["tris"])["local_size"]]),
         ("upright coin ~0.3 m diameter (height 0.27-0.33 m)", within(s0[1], 0.27, 0.33), [round(x, 3) for x in s0]),
         ("origin at the coin's centre (within 2 cm)", all(abs((b0[i] + b0[i + 3]) / 2) <= 0.02 for i in range(3)), [round((b0[i] + b0[i + 3]) / 2, 3) for i in range(3)]),
         ("<= 200 triangles", sum(n["tris"] for n in vm) <= 200, sum(n["tris"] for n in vm)),
@@ -439,7 +443,7 @@ def task_chest(f, v, asset):
     o0, o1 = union(op["aabb_start"].values()), union(op["aabb_end"].values())
     i_at = [union(smp["aabb"].values()) for smp in idle.get("samples", [])]
     o_at = [union(smp["aabb"].values()) for smp in op.get("samples", [])]
-    moved = lambda p, q: max(abs(p[i] - q[i]) for i in range(6)) > 0.005  # 5 mm: a slight wobble still counts
+    moved = lambda p, q: max(abs(p[i] - q[i]) for i in range(6)) > 0.001  # 1 mm: a slight wobble still counts; a still chest moves 0
     return res + [
         ("'open' is 0.45-0.55 s and does not loop", within(op["length"], 0.45, 0.55) and not op["loop"], [round(op["length"], 3), op["loop"]]),
         ("'open' raises the lid (top of the chest is higher at the end)", o1[4] - o0[4] > 0.1, [round(o0[4], 3), round(o1[4], 3)]),

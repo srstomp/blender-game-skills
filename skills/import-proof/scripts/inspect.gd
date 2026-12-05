@@ -23,7 +23,7 @@ func _initialize():
 				e.tracks.append(String(a.track_get_path(t)))
 			ap.play(anim_name)
 			for frac in [0.0, 0.25, 0.5, 0.75, 1.0]:
-				ap.seek(a.length * frac, true)
+				ap.seek(min(a.length * frac, a.length - 0.0005), true)  # exactly length wraps to 0 on looping clips
 				e.bounds.append(_bounds(scene))
 			ap.stop()
 			facts.animations.append(e)

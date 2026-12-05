@@ -21,7 +21,7 @@ func _initialize():
 			ap.play(anim_name)
 			var at := []  # mesh bounds and yaw (rotation about +Y, degrees) at 17 evenly spaced times, 0 .. end
 			for k in 17:
-				ap.seek(a.length * k / 16.0, true)
+				ap.seek(min(a.length * k / 16.0, a.length - 0.0005), true)  # exactly length wraps to 0 on looping clips
 				var yaw := {}
 				for m in scene.find_children("*", "MeshInstance3D", true, false):
 					var bx: Vector3 = _xf(m, scene).basis.x
@@ -65,6 +65,8 @@ func _node_facts(n: Node, scene: Node) -> Dictionary:
 		f["visible"] = n.is_visible_in_tree()
 	if n is MeshInstance3D and n.mesh:
 		f["aabb"] = _aabb(_xf(n, scene) * n.get_aabb())
+		var la: AABB = n.get_aabb()
+		f["local_size"] = [la.size.x, la.size.y, la.size.z]
 		var tris := 0
 		var swatches := {}
 		var swatch_y := {}  # summed scene-space height per colour, to tell which part carries which colour

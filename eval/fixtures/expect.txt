@@ -32,3 +32,7 @@ stall ref3/stall/trap/stall.glb FAIL
 stall ref3/stall/swapped/stall.glb FAIL
 fence ref3/fence/good/fence.glb PASS
 fence ref3/fence/bad/fence.glb FAIL
+coin ref4/coin/snap/coin.glb FAIL
+coin ref4/coin/start1125/coin.glb PASS
+crate ref4/crate/farcollider/crate.glb FAIL
+chest ref4/chest/subtle/chest.glb PASS
