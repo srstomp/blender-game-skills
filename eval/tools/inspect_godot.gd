@@ -19,10 +19,18 @@ func _initialize():
 			var a: Animation = ap.get_animation(anim_name)
 			var entry := {"name": String(anim_name), "length": a.length, "loop": a.loop_mode != Animation.LOOP_NONE, "tracks": a.get_track_count()}
 			ap.play(anim_name)
-			ap.seek(0.0, true)
-			entry["aabb_start"] = _mesh_aabbs(scene)
-			ap.seek(a.length, true)
-			entry["aabb_end"] = _mesh_aabbs(scene)
+			var at := []  # mesh bounds and yaw (rotation about +Y, degrees) at 17 evenly spaced times, 0 .. end
+			for k in 17:
+				ap.seek(a.length * k / 16.0, true)
+				var yaw := {}
+				for m in scene.find_children("*", "MeshInstance3D", true, false):
+					var bx: Vector3 = _xf(m, scene).basis.x
+					yaw[String(scene.get_path_to(m))] = rad_to_deg(atan2(-bx.z, bx.x))
+				at.append({"aabb": _mesh_aabbs(scene), "yaw": yaw})
+			entry["samples"] = at
+			entry["aabb_at"] = [at[0].aabb, at[4].aabb, at[8].aabb, at[12].aabb, at[16].aabb]
+			entry["aabb_start"] = at[0].aabb
+			entry["aabb_end"] = at[16].aabb
 			ap.stop()
 			facts.animations.append(entry)
 	print("FACTS " + JSON.stringify(facts))
@@ -59,6 +67,8 @@ func _node_facts(n: Node, scene: Node) -> Dictionary:
 		f["aabb"] = _aabb(_xf(n, scene) * n.get_aabb())
 		var tris := 0
 		var swatches := {}
+		var swatch_y := {}  # summed scene-space height per colour, to tell which part carries which colour
+		var xf := _xf(n, scene)
 		var has_color := true
 		var has_uv := true
 		for s in n.mesh.get_surface_count():
@@ -71,14 +81,22 @@ func _node_facts(n: Node, scene: Node) -> Dictionary:
 			if cols == null:
 				has_color = false
 			else:
-				for c in cols:
-					var k := "%.3f,%.3f,%.3f" % [c.r, c.g, c.b]
+				var verts = arr[Mesh.ARRAY_VERTEX]
+				for i in cols.size():
+					var c: Color = cols[i]
+					var k := "%.3f,%.3f,%.3f,%.3f" % [c.r, c.g, c.b, c.a]
 					swatches[k] = swatches.get(k, 0) + 1
+					swatch_y[k] = swatch_y.get(k, 0.0) + (xf * verts[i]).y
 		f["tris"] = tris
 		f["surfaces"] = n.mesh.get_surface_count()
 		f["has_color"] = has_color
 		f["has_uv"] = has_uv
 		f["colors"] = swatches if swatches.size() <= 64 else {"_too_many": swatches.size()}
+		if swatches.size() <= 64:
+			var ys := {}
+			for k in swatches:
+				ys[k] = swatch_y[k] / swatches[k]
+			f["color_mean_y"] = ys
 		var mats := []
 		var looks := []  # what each surface shows: albedo colour, and samples of its albedo texture
 		for s in n.mesh.get_surface_count():

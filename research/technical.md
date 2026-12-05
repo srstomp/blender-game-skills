@@ -1,6 +1,6 @@
 # Technical research: Blender → engine-ready assets, and the Claude Code skill format
 
-Lane: technical. Date: 2026-12-05. Blender 5.3.0 (hash 02f0899d78e3) was introspected headlessly. Where a claim says **[local]**, it was verified on this machine by running `Blender -b --factory-startup` with the scripts kept in `/private/tmp/claude-501/-Users-steve-Projects-blender-game-skills/fc426942-bbac-439d-8ef1-7317553dfc86/scratchpad/technical/` (`introspect.py`, `exptest.py`, `texttest.py`, `pitfalltest.py`, `vctest.py`; the full parameter dump is in `introspect.txt` there). Godot was not run. Every other claim carries its source URL.
+Lane: technical. Date: 2026-12-05. Blender 5.3.0 (hash 02f0899d78e3) was introspected headlessly. Where a claim says **[local]**, it was verified on this machine by running `Blender -b --factory-startup` with the scripts kept in the session scratchpad (`scratchpad/technical/`) (`introspect.py`, `exptest.py`, `texttest.py`, `pitfalltest.py`, `vctest.py`; the full parameter dump is in `introspect.txt` there). Godot was not run. Every other claim carries its source URL.
 
 ---
 

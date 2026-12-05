@@ -16,7 +16,10 @@ NODE_PATH = os.environ.get("GLTF_VALIDATOR_NODE_PATH", "")
 
 def validate(asset: Path) -> dict:
     env = dict(os.environ, NODE_PATH=NODE_PATH)
-    r = subprocess.run([NODE, str(HERE / "validate.mjs"), str(asset)], capture_output=True, text=True, env=env, timeout=120)
+    try:
+        r = subprocess.run([NODE, str(HERE / "validate.mjs"), str(asset)], capture_output=True, text=True, env=env, timeout=120)
+    except FileNotFoundError:
+        return {"errors": -1, "warnings": -1, "messages": [f"node not found: {NODE} (set NODE)"]}
     try:
         return json.loads(r.stdout.strip().splitlines()[-1])
     except Exception:
@@ -174,26 +177,44 @@ def task_door(f, v, asset):
     ]
 
 
-def task_lamp(f, v, asset):
-    vm = visible_meshes(f)
-    b = union(n["aabb"] for n in vm)
-    s = size(b) if b else [0, 0, 0]
+def swatches(vm):
+    """Palette indices as Godot reads them (COLOR_0 R = i/15): {index: [vertex count, mean scene height]}, plus bad colours."""
     idx, bad = {}, []
     for n in vm:
         for k, cnt in n.get("colors", {}).items():
             if k == "_too_many":
                 bad.append(f"{n['path']}: {cnt} distinct colours")
                 continue
-            r, g, bl = map(float, k.split(","))
+            r, g, bl, *al = map(float, k.split(","))
             i = round(r * 15)
-            if abs(r * 15 - i) > 0.02 or g > 0.01 or bl > 0.01:
+            if al and al[0] < 0.99:
+                bad.append(k + " (alpha)")
+                continue
+            # Godot keeps vertex colours as 8-bit, so allow one 8-bit step (15/255 = 0.06 of an index), well short of 0.5.
+            if abs(r * 15 - i) > 0.1 or g > 0.01 or bl > 0.01:
                 bad.append(k)
             else:
-                idx[i] = idx.get(i, 0) + cnt
+                c, y = idx.get(i, [0, 0.0])
+                yk = n.get("color_mean_y", {}).get(k, 0.0)
+                idx[i] = [c + cnt, (y * c + yk * cnt) / (c + cnt)]
+    return idx, bad
+
+
+def ordered_by_height(idx, order):
+    """True if the parts carrying these indices sit lowest-to-highest in this order (mean vertex height)."""
+    return all(i in idx for i in order) and all(idx[a][1] < idx[b][1] for a, b in zip(order, order[1:]))
+
+
+def task_lamp(f, v, asset):
+    vm = visible_meshes(f)
+    b = union(n["aabb"] for n in vm)
+    s = size(b) if b else [0, 0, 0]
+    idx, bad = swatches(vm)
     return [
         ("every visible mesh has vertex colours", bool(vm) and all(n["has_color"] for n in vm), [n["path"] for n in vm if not n["has_color"]]),
         ("every colour encodes an index (R = i/15, G = B = 0)", not bad, bad[:5]),
         ("swatch indices are exactly {6, 11, 12}", set(idx) == {6, 11, 12}, idx),
+        ("right part carries each index: base 6 below post 12 below light 11", ordered_by_height(idx, [6, 12, 11]), idx),
         ("height 2.8-3.2 m", within(s[1], 2.8, 3.2), round(s[1], 3)),
         ("base on floor and centred", b is not None and abs(b[1]) <= 0.01 and abs((b[0] + b[3]) / 2) <= 0.1 and abs((b[2] + b[5]) / 2) <= 0.1,
          b and [round(x, 3) for x in b]),
@@ -279,6 +300,39 @@ def task_rock(f, v, asset):
     ]
 
 
+def total_yaw(a, path):
+    """Signed rotation about +Y accumulated over the clip's 17 samples (degrees), and the largest single step."""
+    ys = [smp["yaw"].get(path) for smp in a.get("samples", [])]
+    if len(ys) < 2 or None in ys:
+        return 0.0, 999.0
+    steps = [((b - a_ + 180) % 360) - 180 for a_, b in zip(ys, ys[1:])]
+    return sum(steps), max(abs(x) for x in steps)
+
+
+def thinnest(a):
+    """Thinnest horizontal footprint over the clip's samples: the coin's thickness whatever its start angle."""
+    return min((min(size(union(smp["aabb"].values()))[0], size(union(smp["aabb"].values()))[2]) for smp in a.get("samples", [])), default=0)
+
+
+def spin_ok(a, vm):
+    if not vm:
+        return False
+    path = max(vm, key=lambda n: n["tris"])["path"]
+    tot, step = total_yaw(a, path)
+    ys = [smp["yaw"].get(path) for smp in a.get("samples", [])]
+    steps = [((b - a_ + 180) % 360) - 180 for a_, b in zip(ys, ys[1:])] if None not in ys else []
+    one_way = steps and (all(x > 0 for x in steps) or all(x < 0 for x in steps))
+    return 340 <= abs(tot) <= 380 and step < 45 and bool(one_way)
+
+
+def spin_detail(a, vm):
+    if not vm:
+        return None
+    path = max(vm, key=lambda n: n["tris"])["path"]
+    tot, step = total_yaw(a, path)
+    return {"mesh": path, "total_yaw": round(tot, 1), "max_step": round(step, 1)}
+
+
 def task_coin(f, v, asset):
     vm = visible_meshes(f)
     anims = {a["name"]: a for a in f["animations"]}
@@ -292,13 +346,16 @@ def task_coin(f, v, asset):
         ("loops when imported (no Godot-side setup)", a["loop"], a["loop"]),
         ("length 0.95-1.05 s", within(a["length"], 0.95, 1.05), round(a["length"], 3)),
         ("full turn: pose at end equals pose at start", all(abs(b0[i] - b1[i]) <= 0.01 for i in range(6)), [[round(x, 3) for x in b0], [round(x, 3) for x in b1]]),
+        ("spins one full turn about the vertical, steadily (|sum of yaw| 340-380 deg, all steps one way, each < 45 deg)",
+         spin_ok(a, vm), spin_detail(a, vm)),
+        ("coin is 2-5 cm thick (thinnest footprint over the clip)", within(thinnest(a), 0.02, 0.05), round(thinnest(a), 3)),
         ("upright coin ~0.3 m diameter (height 0.27-0.33 m)", within(s0[1], 0.27, 0.33), [round(x, 3) for x in s0]),
         ("origin at the coin's centre (within 2 cm)", all(abs((b0[i] + b0[i + 3]) / 2) <= 0.02 for i in range(3)), [round((b0[i] + b0[i + 3]) / 2, 3) for i in range(3)]),
         ("<= 200 triangles", sum(n["tris"] for n in vm) <= 200, sum(n["tris"] for n in vm)),
     ]
 
 
-SCENE_VIEWER_EXTENSIONS = {"KHR_materials_unlit", "KHR_texture_transform"}  # https://developers.google.com/ar/develop/scene-viewer
+SCENE_VIEWER_EXTENSIONS = {"KHR_materials_unlit", "KHR_texture_transform", "KHR_materials_pbrSpecularGlossiness"}  # https://developers.google.com/ar/develop/scene-viewer
 
 
 def task_mug(f, v, asset):
@@ -344,7 +401,84 @@ def task_barrel(f, v, asset):
     ]
 
 
-TASKS = {"crate": task_crate, "door": task_door, "lamp": task_lamp,
+def godot_texture_samples(vm):
+    """Texture samples as drawn: texel x the material's albedo tint."""
+    out = []
+    for n in vm:
+        for look in n.get("looks", []):
+            alb = look.get("albedo", [1, 1, 1])
+            out += [[c[i] * alb[i] for i in range(3)] for c in look.get("tex_samples", [])]
+    return out
+
+
+def task_sign(f, v, asset):
+    """Godot target: the board's texture must decode in Godot and show the painted colours."""
+    vm = visible_meshes(f)
+    j = glb_json(asset)
+    cols = godot_texture_samples(vm)
+    red = sum(1 for c in cols if c[0] > 0.5 and c[1] < 0.3 and c[2] < 0.3) / max(1, len(cols))
+    cream = sum(1 for c in cols if c[0] > 0.7 and c[1] > 0.6 and c[2] > 0.45 and c[0] >= c[2]) / max(1, len(cols))
+    sizes = [n_l["tex_size"] for n in vm for n_l in n.get("looks", []) if "tex_size" in n_l]
+    b = union(n["aabb"] for n in vm)
+    return [
+        ("Godot decoded an albedo texture", bool(cols), sizes),
+        ("texture is 1024 x 1024 in Godot", [1024, 1024] in sizes, sizes),
+        ("Godot shows the red arrow (>= 3% of texture samples red)", red >= 0.03, round(red, 3)),
+        ("Godot shows the cream board (>= 20% of texture samples cream)", cream >= 0.2, round(cream, 3)),
+        ("GLB <= 300 KB", j["_file_bytes"] <= 300_000, j["_file_bytes"]),
+        ("stands on the floor (min y within 1 cm of 0)", b is not None and abs(b[1]) <= 0.01, b and round(b[1], 4)),
+    ]
+
+
+def task_chest(f, v, asset):
+    anims = {a["name"]: a for a in f["animations"]}
+    op, idle = anims.get("open"), anims.get("idle")
+    res = [("animations 'open' and 'idle' both present", op is not None and idle is not None, sorted(anims))]
+    if not (op and idle):
+        return res
+    o0, o1 = union(op["aabb_start"].values()), union(op["aabb_end"].values())
+    i_at = [union(smp["aabb"].values()) for smp in idle.get("samples", [])]
+    o_at = [union(smp["aabb"].values()) for smp in op.get("samples", [])]
+    moved = lambda p, q: max(abs(p[i] - q[i]) for i in range(6)) > 0.005  # 5 mm: a slight wobble still counts
+    return res + [
+        ("'open' is 0.45-0.55 s and does not loop", within(op["length"], 0.45, 0.55) and not op["loop"], [round(op["length"], 3), op["loop"]]),
+        ("'open' raises the lid (top of the chest is higher at the end)", o1[4] - o0[4] > 0.1, [round(o0[4], 3), round(o1[4], 3)]),
+        ("the chest stays on the floor while opening (min y within 1 cm of 0 throughout)", bool(o_at) and all(abs(b[1]) <= 0.01 for b in o_at),
+         [round(b[1], 3) for b in o_at]),
+        ("'idle' is 0.95-1.05 s and loops on import", within(idle["length"], 0.95, 1.05) and idle["loop"], [round(idle["length"], 3), idle["loop"]]),
+        ("'idle' moves the chest during the clip and returns to the start pose", len(i_at) == 17 and any(moved(i_at[0], b) for b in i_at[1:-1])
+         and not moved(i_at[0], i_at[-1]), [[round(x, 3) for x in b] for b in i_at[::4]]),
+    ]
+
+
+def task_stall(f, v, asset):
+    vm = visible_meshes(f)
+    idx, bad = swatches(vm)
+    mats = {m for n in vm for m in n["materials"]}
+    return [
+        ("every visible mesh has vertex colours", bool(vm) and all(n["has_color"] for n in vm), [n["path"] for n in vm if not n["has_color"]]),
+        ("every colour encodes an index (R = i/15, G = B = 0)", not bad, bad[:5]),
+        ("swatch indices are exactly {4, 6, 7}", set(idx) == {4, 6, 7}, idx),
+        ("right part carries each index: counter 6 below posts 4 below awning 7", ordered_by_height(idx, [6, 4, 7]), idx),
+        ("every surface uses material M_Palette", mats == {"M_Palette"}, sorted(mats)),
+        ("no textures", not any("tex_size" in look for n in vm for look in n.get("looks", [])), None),
+    ]
+
+
+def task_fence(f, v, asset):
+    vm = visible_meshes(f)
+    b = union(n["aabb"] for n in vm)
+    s = size(b) if b else [0, 0, 0]
+    return [
+        ("4 m long (longest horizontal side 3.8-4.2 m)", within(max(s[0], s[2]), 3.8, 4.2), [round(x, 3) for x in s]),
+        ("about 1.2 m tall (1.0-1.4 m)", within(s[1], 1.0, 1.4), round(s[1], 3)),
+        ("stands on the floor (min y within 1 cm of 0)", b is not None and abs(b[1]) <= 0.01, b and round(b[1], 4)),
+        ("eight posts' worth of geometry (>= 96 triangles)", sum(n["tris"] for n in vm) >= 96, sum(n["tris"] for n in vm)),
+        ("the .blend was saved too", asset.with_suffix(".blend").is_file(), str(asset.with_suffix(".blend").name)),
+    ]
+
+
+TASKS = {"fence": task_fence, "sign": task_sign, "chest": task_chest, "stall": task_stall, "crate": task_crate, "door": task_door, "lamp": task_lamp,
          "rock": task_rock, "coin": task_coin, "mug": task_mug, "barrel": task_barrel}
 
 

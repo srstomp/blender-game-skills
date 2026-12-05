@@ -1,0 +1,13 @@
+(version 1)
+; Eval agents may read anything but write only to their run folder, temp dirs and Claude Code's own state.
+(allow default)
+(deny file-write*)
+(allow file-write*
+  (subpath (param "WORK"))
+  (subpath "/private/tmp")
+  (subpath "/private/var/folders")
+  (subpath "/dev")
+  (subpath (string-append (param "HOME") "/.claude"))
+  (regex (string-append "^" (param "HOME") "/\\.claude\\.json.*"))
+  (subpath (string-append (param "HOME") "/Library/Caches"))
+  (subpath (string-append (param "HOME") "/Library/Application Support/Blender")))
