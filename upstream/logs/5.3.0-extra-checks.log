@@ -1,0 +1,24 @@
+== blender --version
+Blender 5.3.0
+	build date: 2026-11-10
+	build time: 01:31:21
+	build commit date: 2026-11-09
+	build commit time: 22:11
+	build hash: 02f0899d78e3
+	build branch: blender-v5.3-release
+	build platform: Darwin
+== godot errcode.gd
+ERR_PARSE_ERROR=43
+== blender_checks.py
+Blender decodes plane.glb.jpg: (1024, 1024) [0.502, 0.196, 0.106, 1.0]
+save_render ICC sequence number 0 of 1
+after join: active_index -1 active_render_index -1
+== godot thirdparty/README.md @4.7.2-stable, libjpeg-turbo
+## libjpeg-turbo
+
+- Upstream: https://github.com/libjpeg-turbo/libjpeg-turbo
+- Version: 3.1.3 (af9c1c268520a29adf98cad5138dafe612b3d318, 2025)
+== hardware
+Apple M5 Ultra
+arm64
+27.2.1

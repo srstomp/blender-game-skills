@@ -1,0 +1,5 @@
+== join.glb
+{"errors":1,"warnings":0,"messages":[{"code":"VALUE_NOT_IN_RANGE","severity":0,"message":"Value -1 is out of range.","pointer":"/materials/0/pbrMetallicRoughness/baseColorTexture/texCoord"},{"code":"UNUSED_OBJECT","severity":2,"message":"This object may be unused.","pointer":"/meshes/0/primitives/0/attributes/TEXCOORD_0"},{"code":"UNUSED_OBJECT","severity":2,"message":"This object may be unused.","pointer":"/meshes/0/primitives/1/attributes/TEXCOORD_0"}]}
+== plane.glb
+{"errors":0,"warnings":0,"messages":[]}
+    "version": "2.0.0-dev.3.10"

@@ -1,0 +1,3 @@
+== 4.8-rc2: official zip re-downloaded from github.com/godotengine/godot-builds release 4.8-rc2
+Godot_v4.8-rc2_macos.arm64.zip: OK
+binary used for the tests is byte-identical to the official zip's

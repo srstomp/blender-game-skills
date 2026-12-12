@@ -1,0 +1,64 @@
+=== 4.7.2.stable.official.ed1daf0bf
+
+ICC sequence number 1 -> OK, size (8, 8)
+ERROR: Condition "err" is true. Returning: Ref<Image>()
+   at: _jpeg_turbo_mem_loader_func (modules/jpg/image_loader_libjpeg_turbo.cpp:113)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://icc_seq.gd:23)
+ERROR: Condition "image.is_null()" is true. Returning: ERR_PARSE_ERROR
+   at: _load_from_buffer (core/io/image.cpp:4559)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://icc_seq.gd:23)
+ICC sequence number 0 -> Parse error, size (0, 0)
+
+ERROR: Condition "err" is true. Returning: Ref<Image>()
+   at: _jpeg_turbo_mem_loader_func (modules/jpg/image_loader_libjpeg_turbo.cpp:113)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://load_jpgs.gd:5)
+ERROR: Condition "image.is_null()" is true. Returning: ERR_PARSE_ERROR
+   at: _load_from_buffer (core/io/image.cpp:4559)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://load_jpgs.gd:5)
+t.jpg -> Parse error size (0, 0)
+ERROR: Condition "err" is true. Returning: Ref<Image>()
+   at: _jpeg_turbo_mem_loader_func (modules/jpg/image_loader_libjpeg_turbo.cpp:113)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://load_jpgs.gd:5)
+ERROR: Condition "image.is_null()" is true. Returning: ERR_PARSE_ERROR
+   at: _load_from_buffer (core/io/image.cpp:4559)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://load_jpgs.gd:5)
+plane.glb.jpg -> Parse error size (0, 0)
+plane.glb.seq1.jpg -> OK size (1024, 1024)
+=== 4.8.rc2.official.5ba7e0ac4
+
+ICC sequence number 1 -> OK, size (8, 8)
+ERROR: Condition "err" is true. Returning: Ref<Image>()
+   at: _jpeg_turbo_mem_loader_func (modules/jpg/image_loader_libjpeg_turbo.cpp:119)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://icc_seq.gd:23)
+ERROR: Condition "image.is_null()" is true. Returning: ERR_PARSE_ERROR
+   at: _load_from_buffer (core/io/image.cpp:4794)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://icc_seq.gd:23)
+ICC sequence number 0 -> Parse error, size (0, 0)
+
+ERROR: Condition "err" is true. Returning: Ref<Image>()
+   at: _jpeg_turbo_mem_loader_func (modules/jpg/image_loader_libjpeg_turbo.cpp:119)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://load_jpgs.gd:5)
+ERROR: Condition "image.is_null()" is true. Returning: ERR_PARSE_ERROR
+   at: _load_from_buffer (core/io/image.cpp:4794)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://load_jpgs.gd:5)
+t.jpg -> Parse error size (0, 0)
+ERROR: Condition "err" is true. Returning: Ref<Image>()
+   at: _jpeg_turbo_mem_loader_func (modules/jpg/image_loader_libjpeg_turbo.cpp:119)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://load_jpgs.gd:5)
+ERROR: Condition "image.is_null()" is true. Returning: ERR_PARSE_ERROR
+   at: _load_from_buffer (core/io/image.cpp:4794)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://load_jpgs.gd:5)
+plane.glb.jpg -> Parse error size (0, 0)
+plane.glb.seq1.jpg -> OK size (1024, 1024)
