@@ -25,14 +25,14 @@ Put that in the game project's `CLAUDE.md`. Claude Code loads a project CLAUDE.m
 
 The bar set before any skill run said a skill ships only if it beats every simpler option by 15 points. It beat the sentence by 6 and the CLAUDE.md line by 12.5, so on pass rate alone the sentence would be enough. The skill ships anyway (owner decision, 2026-12-05) because it is the cheapest and fastest option that works: about 40% cheaper and twice as fast as the sentence on both models. With the sentence and the skill together, 15 of 16 failure-task runs passed; the one miss was a validator error that Godot tolerates. Full results: [`eval/results/results.md`](eval/results/results.md).
 
-**Re-run on Blender 5.3.1 (2026-12-12): the gap is smaller.** Every sign failure above was the Blender 5.3.0 JPEG bug (see below), which 5.3.1 fixes. Thirty-two new runs with the same tasks and judge, on two arms only:
+**Re-run on Blender 5.3.1 (2026-12-12): the gap is smaller.** Every sign failure above included a JPEG texture Godot could not decode, a Blender 5.3.0 bug (see below) that 5.3.1 fixes. Thirty-two new runs with the same tasks and judge, on two arms only:
 
 | On Blender 5.3.1 (16 runs per arm) | coin | sign | Pass | Sonnet median cost / time |
 |---|---|---|---|---|
 | No help | 3/8 | 7/8 | 62.5% | $0.10 / 32 s |
 | The sentence, in CLAUDE.md | 7/8 | 8/8 | 94% | $0.17 / 92 s |
 
-Sign no longer fails without help; its one miss is a board with too little cream, not a missing texture. Coin still does, because agents leave out the `-loop` name suffix. Four of the six coin failures shipped a `coin.glb.import` sidecar that sets looping instead. The judge counts that as a fail, because the task says "no setup in Godot". If sidecars counted, no help would score 13/16 and the sentence 16/16. The skill was not re-run on 5.3.1, so its 100% above is a 5.3.0 number. Details: [`results.md`](eval/results/results.md#re-run-on-blender-531-2026-12-12).
+Without help, sign now passes 7 of 8; the miss is a board with too little cream, not a missing texture. Coin still fails 5 of 8, because agents leave out the `-loop` name suffix. Four of the six coin failures shipped a `coin.glb.import` sidecar that sets looping instead. The judge counts that as a fail, because the task says "no setup in Godot". If sidecars counted, no help would score 13/16 and the sentence 16/16. The skill was not re-run on 5.3.1, so its 100% above is a 5.3.0 number. Details: [`results.md`](eval/results/results.md#re-run-on-blender-531-2026-12-12).
 
 ## The skill: `import-proof`
 
