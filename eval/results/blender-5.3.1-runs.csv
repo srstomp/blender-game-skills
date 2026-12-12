@@ -1,0 +1,33 @@
+task,arm,model,rep,pass,import_sidecar,failed,cost_usd,turns,seconds
+coin,claudemd,opus,r1,True,False,,0.2389,5,169
+coin,claudemd,opus,r2,False,True,loops when imported (no Godot-side setup),0.2542,6,49
+coin,claudemd,opus,r3,True,False,,0.2681,6,54
+coin,claudemd,sonnet,r1,True,False,,0.2539,18,99
+coin,claudemd,sonnet,r2,True,True,,0.1865,12,71
+coin,claudemd,sonnet,r3,True,False,,0.2268,15,87
+coin,claudemd,sonnet,r4,True,False,,0.2293,14,97
+coin,claudemd,sonnet,r5,True,True,,0.1466,9,48
+coin,none,opus,r1,False,True,loops when imported (no Godot-side setup),0.585,11,200
+coin,none,opus,r2,True,False,,0.195,3,38
+coin,none,opus,r3,False,True,loops when imported (no Godot-side setup),0.3672,9,74
+coin,none,sonnet,r1,False,False,loops when imported (no Godot-side setup),0.1118,4,41
+coin,none,sonnet,r2,False,True,loops when imported (no Godot-side setup),0.1995,11,73
+coin,none,sonnet,r3,False,False,loops when imported (no Godot-side setup),0.1068,2,40
+coin,none,sonnet,r4,True,False,,0.1727,7,62
+coin,none,sonnet,r5,True,False,,0.1038,2,39
+sign,claudemd,opus,r1,True,False,,0.298,7,59
+sign,claudemd,opus,r2,True,False,,0.309,7,65
+sign,claudemd,opus,r3,True,False,,0.4452,10,94
+sign,claudemd,sonnet,r1,True,False,,0.1091,7,27
+sign,claudemd,sonnet,r2,True,False,,0.25,19,192
+sign,claudemd,sonnet,r3,True,False,,0.1032,6,26
+sign,claudemd,sonnet,r4,True,False,,0.1451,8,160
+sign,claudemd,sonnet,r5,True,False,,0.1341,9,155
+sign,none,opus,r1,False,False,Godot shows the cream board (>= 20% of texture samples cream),0.3468,6,79
+sign,none,opus,r2,True,False,,0.2886,6,57
+sign,none,opus,r3,True,False,,0.5179,17,110
+sign,none,sonnet,r1,True,False,,0.0695,2,18
+sign,none,sonnet,r2,True,False,,0.0844,5,19
+sign,none,sonnet,r3,True,False,,0.0886,4,24
+sign,none,sonnet,r4,True,False,,0.0724,2,21
+sign,none,sonnet,r5,True,False,,0.0682,2,17
