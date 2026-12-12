@@ -1,0 +1,6 @@
+=== 4.7.2.stable.official.ed1daf0bf
+PROBLEMS (always wrong): none
+      material 'M'  albedo (1.000, 1.000, 1.000, 1.000)  texture 1024x1024
+=== 4.8.rc2.official.5ba7e0ac4
+PROBLEMS (always wrong): none
+      material 'M'  albedo (1.000, 1.000, 1.000, 1.000)  texture 1024x1024

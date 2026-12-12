@@ -1,0 +1,56 @@
+=== 4.7.2.stable.official.ed1daf0bf plane.glb
+import-proof: <dir>/plane.glb  (4.7.2.stable.official.ed1daf0bf, 1.6 s)
+PROBLEMS (always wrong): 
+  - Godot logged: ERROR: Condition "err" is true. Returning: Ref<Image>()
+  - Godot logged: ERROR: Condition "image.is_null()" is true. Returning: ERR_PARSE_ERROR
+  - Godot logged: ERROR: Condition "!success" is true. Returning: ERR_FILE_CORRUPT
+  - Godot logged: ERROR: glTF: Couldn't load image index '0' with its given mimetype: image/jpeg.
+  - the file has base colour textures (image/jpeg) but no Godot material has a texture
+SCENE (metres, +Y up, as Godot built it)
+  plane  Node3D
+    Plane  MeshInstance3D  2 tris  size 2.000 x 0.000 x 2.000  (x -1.000..1.000, y 0.000..0.000, z -1.000..1.000)
+      material 'M'  albedo (1.000, 1.000, 1.000, 1.000)  no texture
+VISIBLE TOTAL: 2 tris, size 2.000 x 0.000 x 2.000  (x -1.000..1.000, y 0.000..0.000, z -1.000..1.000), lowest point y = 0.000, centre x = 0.000, z = 0.000
+ANIMATIONS (Godot AnimationPlayer): none
+FILE: 18908 bytes, extensions used none, images ['image/jpeg'], animations in the file none
+GODOT WARNINGS:
+  WARNING: Not a PNG file
+=== 4.7.2.stable.official.ed1daf0bf join.glb
+import-proof: <dir>/join.glb  (4.7.2.stable.official.ed1daf0bf, 1.4 s)
+PROBLEMS (always wrong): none
+SCENE (metres, +Y up, as Godot built it)
+  join  Node3D
+    Cube  MeshInstance3D  14 tris  size 2.000 x 3.000 x 2.000  (x -1.000..1.000, y -1.000..2.000, z -1.000..1.000)
+      material '(unnamed)'  albedo (1.000, 1.000, 1.000, 1.000)  no texture
+      material 'Board'  albedo (1.000, 1.000, 1.000, 1.000)  texture 8x8
+VISIBLE TOTAL: 14 tris, size 2.000 x 3.000 x 2.000  (x -1.000..1.000, y -1.000..2.000, z -1.000..1.000), lowest point y = -1.000, centre x = 0.000, z = 0.000
+ANIMATIONS (Godot AnimationPlayer): none
+FILE: 3448 bytes, extensions used none, images ['image/png'], animations in the file none
+=== 4.8.rc2.official.5ba7e0ac4 plane.glb
+import-proof: <dir>/plane.glb  (4.8.rc2.official.5ba7e0ac4, 1.9 s)
+PROBLEMS (always wrong): 
+  - Godot logged: ERROR: Condition "err" is true. Returning: Ref<Image>()
+  - Godot logged: ERROR: Condition "image.is_null()" is true. Returning: ERR_PARSE_ERROR
+  - Godot logged: ERROR: Condition "!success" is true. Returning: ERR_FILE_CORRUPT
+  - Godot logged: ERROR: glTF: Couldn't load image index '0' with its given mimetype: image/jpeg.
+  - the file has base colour textures (image/jpeg) but no Godot material has a texture
+SCENE (metres, +Y up, as Godot built it)
+  plane  Node3D
+    Plane  MeshInstance3D  2 tris  size 2.000 x 0.000 x 2.000  (x -1.000..1.000, y 0.000..0.000, z -1.000..1.000)
+      material 'M'  albedo (1.000, 1.000, 1.000, 1.000)  no texture
+VISIBLE TOTAL: 2 tris, size 2.000 x 0.000 x 2.000  (x -1.000..1.000, y 0.000..0.000, z -1.000..1.000), lowest point y = 0.000, centre x = 0.000, z = 0.000
+ANIMATIONS (Godot AnimationPlayer): none
+FILE: 18908 bytes, extensions used none, images ['image/jpeg'], animations in the file none
+GODOT WARNINGS:
+  WARNING: Not a PNG file
+=== 4.8.rc2.official.5ba7e0ac4 join.glb
+import-proof: <dir>/join.glb  (4.8.rc2.official.5ba7e0ac4, 1.9 s)
+PROBLEMS (always wrong): none
+SCENE (metres, +Y up, as Godot built it)
+  join  Node3D
+    Cube  MeshInstance3D  14 tris  size 2.000 x 3.000 x 2.000  (x -1.000..1.000, y -1.000..2.000, z -1.000..1.000)
+      material 'Cube_1'  albedo (1.000, 1.000, 1.000, 1.000)  no texture
+      material 'Board'  albedo (1.000, 1.000, 1.000, 1.000)  texture 8x8
+VISIBLE TOTAL: 14 tris, size 2.000 x 3.000 x 2.000  (x -1.000..1.000, y -1.000..2.000, z -1.000..1.000), lowest point y = -1.000, centre x = 0.000, z = 0.000
+ANIMATIONS (Godot AnimationPlayer): none
+FILE: 3448 bytes, extensions used none, images ['image/png'], animations in the file none

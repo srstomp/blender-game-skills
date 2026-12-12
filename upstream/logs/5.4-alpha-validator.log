@@ -1,0 +1,1 @@
+{"errors":0,"warnings":0,"messages":[{"code":"UNUSED_OBJECT","severity":2,"message":"This object may be unused.","pointer":"/meshes/0/primitives/0/attributes/TEXCOORD_0"}]}
