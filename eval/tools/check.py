@@ -250,7 +250,7 @@ def is_grey(c):
 
 
 def web_shown_colours(asset, j, vm):
-    """Colours a browser glTF viewer draws, decoded without an engine (Godot 4.7.2 rejects Blender 5.3's JPEGs; browsers don't):
+    """Colours a browser glTF viewer draws, decoded without an engine (Godot 4.7.2 rejects Blender 5.3.0's JPEGs; browsers don't):
     baseColorFactor x baseColorTexture samples, else x COLOR_0 (three.js enables vertexColors when COLOR_0 exists)."""
     import struct
     raw = asset.read_bytes()

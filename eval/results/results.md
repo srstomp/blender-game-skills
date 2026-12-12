@@ -2,6 +2,25 @@
 
 Blender 5.3.0, Godot 4.7.2, Claude Code 2.1.332, Sonnet 5.5 and Opus 5.5. Every run is a fresh `claude -p` agent in an empty, jailed folder (`eval/run.sh`), judged afterwards by `eval/tools/check.py` from the exact asset path. The judge was proven against 37 hand-built good/bad assets (`eval/prove_judge.sh`, 37/37 as expected). Per-run data: `final-runs.csv`.
 
+## Re-run on Blender 5.3.1 (2026-12-12)
+
+Every sign failure above included a JPEG texture Godot could not decode (one `tool` run also failed the floor check). Blender 5.3.1 fixes that JPEG bug, so the two failure tasks were run again on 5.3.1 (6dba84d904e6). Everything else was kept the same: Godot 4.7.2, the same task prompts, `run.sh` and judge, and Sonnet 5.5 and Opus 5.5. Claude Code was 2.1.346 instead of 2.1.332. Only two arms were run: `none`, and `claudemd`, which is the sentence the way it ships. The `claudemd` text is the same string the earlier runs' launcher used; the earlier runs' CLAUDE.md files are no longer available for comparison. Before the runs, the judge was proven again on 5.3.1: 36/37, the one mismatch being the JPEG sign fixture, which now passes because its texture decodes. That fixture is now named `jpeg` and expected to pass; after the relabel the proof is 37/37 (run after the eval runs). Per-run data: `blender-5.3.1-runs.csv`.
+
+| Model | Task | none | claudemd |
+|---|---|---|---|
+| Sonnet | coin | 2/5 | 5/5 |
+| Sonnet | sign | 5/5 | 5/5 |
+| Opus | coin | 1/3 | 2/3 |
+| Opus | sign | 2/3 | 3/3 |
+| **Pooled** | | **10/16 (62.5%)** | **15/16 (94%)** |
+
+Median cost / time: Sonnet `none` $0.096 / 32 s, `claudemd` $0.167 / 92 s; Opus `none` $0.357 / 77 s, `claudemd` $0.283 / 62 s.
+
+- **Sign** no longer separates the arms. Its one `none` miss (Opus) is art, not import: 15.6% of texture samples were cream against a 20% minimum.
+- **Coin** still does. Every coin failure is the clip not looping on import. Four of the six (Sonnet `none` 1, Opus `none` 2, Opus `claudemd` 1) shipped a `coin.glb.import` sidecar instead of the `-loop` suffix. That breaks the "no setup in Godot" rule and is judged a fail, the same as before. Counting sidecars as passes, `none` scores 13/16 and `claudemd` 16/16.
+- Coin `none` went from 2/8 to 3/8 between the two runs. At n = 8 that difference is inconclusive.
+- What this changes: on 5.3.0 the sentence was worth about 75 points across the two failure tasks. On 5.3.1 it is worth about 31: 25 from coin (looping animation) and 6 from the one sign miss. The skill arm was not re-run, so how the skill compares with the sentence on 5.3.1 is unmeasured.
+
 ## Arms
 
 | Arm | What the agent got |

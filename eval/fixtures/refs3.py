@@ -24,7 +24,7 @@ def sign(variant, fmt):
     m.node_tree.links.new(t.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
     kw = {"export_image_format": fmt} if fmt != "WEBP" else {"export_image_format": "WEBP"}
     save("sign", variant, **kw)
-sign("good", "WEBP"); sign("bad", "JPEG")
+sign("good", "WEBP"); sign("jpeg", "JPEG")  # fails Godot on Blender 5.3.0 only (fixed in 5.3.1)
 # ---- chest: body + lid (pivot at back hinge); actions stashed on NLA (good) vs dropped (bad)
 def chest(variant):
     reset(); sc = bpy.context.scene; sc.render.fps = 24

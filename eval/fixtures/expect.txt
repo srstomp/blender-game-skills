@@ -21,7 +21,8 @@ mug ref2/mug/bad/mug.glb FAIL
 barrel ref2/barrel/good/barrel.glb PASS
 barrel ref2/barrel/bad/barrel.glb FAIL
 sign ref3/sign/good/sign.glb PASS
-sign ref3/sign/bad/sign.glb FAIL
+# JPEG sign: FAIL on Blender 5.3.0 (its JPEGs do not decode in Godot), PASS from 5.3.1
+sign ref3/sign/jpeg/sign.glb PASS
 sign ref4/sign/black/sign.glb FAIL
 chest ref3/chest/good/chest.glb PASS
 chest ref3/chest/bad/chest.glb FAIL
